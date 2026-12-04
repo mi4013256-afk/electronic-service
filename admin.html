@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админ-панель — Электроник</title>
+<style>
+:root{
+  --bg:#08080A;--card:#121216;--card2:#17171D;--line:rgba(255,255,255,.1);
+  --txt:#F5F5F4;--muted:#A1A1A8;--blue:#2340FF;--blue2:#3D5BFF;--lime:#D8FF2E;--red:#FF5A5A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:24px}
+h1{font-size:20px;font-weight:800;letter-spacing:.02em}
+h1 span{color:var(--blue2)}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue2)}
+.btn-lime{background:var(--lime);color:#08080A}
+.btn-lime:hover{filter:brightness(.92)}
+.btn-ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(255,255,255,.06)}
+.btn-red{background:rgba(255,90,90,.15);color:var(--red);border:1px solid rgba(255,90,90,.3)}
+.btn-red:hover{background:rgba(255,90,90,.25)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+input,textarea,select{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--blue2)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.row{display:grid;grid-template-columns:1fr 180px auto;gap:10px;align-items:center;margin-bottom:10px}
+.promo-row{display:grid;grid-template-columns:1fr 140px auto;gap:10px;margin-bottom:10px}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.gal-item{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.gal-item img{width:100%;height:130px;object-fit:cover;border-radius:8px;background:#000}
+.login-box{max-width:380px;margin:80px auto}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card2);border:1px solid var(--lime);color:var(--txt);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;display:none;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+@media(max-width:640px){.row,.promo-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginView" class="card login-box" style="display:none">
+    <h1 style="margin-bottom:16px">ЭЛЕКТРОНИК <span>ADMIN</span></h1>
+    <label for="pwd">Пароль администратора</label>
+    <input id="pwd" type="password" placeholder="Введите пароль" style="margin-bottom:14px">
+    <button class="btn btn-blue" style="width:100%;justify-content:center" onclick="login()">Войти</button>
+    <p id="loginErr" style="color:var(--red);font-size:13px;margin-top:10px"></p>
+  </div>
+
+  <div id="appView" style="display:none">
+    <div class="top">
+      <h1>ЭЛЕКТРОНИК <span>ADMIN</span></h1>
+      <div class="actions">
+        <a href="/" target="_blank" class="btn btn-ghost">Открыть сайт</a>
+        <button class="btn btn-lime" onclick="saveAll()">Сохранить изменения</button>
+        <button class="btn btn-ghost" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('prices', this)">Прайс</button>
+      <button class="tab" onclick="switchTab('photos', this)">Фото</button>
+      <button class="tab" onclick="switchTab('promos', this)">Акции</button>
+    </div>
+
+    <div id="tab-prices"></div>
+
+    <div id="tab-photos" style="display:none">
+      <div class="card">
+        <h3 style="margin-bottom:12px">Главное фото (Hero-фон)</h3>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <img id="heroPreview" src="" alt="" style="width:140px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
+          <div style="flex:1;min-width:200px">
+            <input id="heroInput" type="text" placeholder="images/1.png" oninput="state.heroImage=this.value;document.getElementById('heroPreview').src=this.value">
+          </div>
+          <label class="btn btn-blue" style="margin:0;color:#fff">
+            Загрузить фото
+            <input type="file" accept="image/*" style="display:none" onchange="uploadHero(this)">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <h3>Галерея сервиса</h3>
+          <label class="btn btn-blue" style="margin:0;color:#fff">
+            + Загрузить в галерею
+            <input type="file" accept="image/*" style="display:none" onchange="uploadGallery(this)">
+          </label>
+        </div>
+        <div id="galleryGrid" class="gal-grid"></div>
+      </div>
+    </div>
+
+    <div id="tab-promos" style="display:none">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3>Акции и спецпредложения</h3>
+          <button class="btn btn-blue" onclick="addPromo()">+ Добавить акцию</button>
+        </div>
+        <div id="promosList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let state = { prices: {}, heroImage: '', gallery: [], promos: [] };
+
+function toast(msg, isErr = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.borderColor = isErr ? 'var(--red)' : 'var(--lime)';
+  el.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.style.display = 'none', 2800);
+}
+
+async function init() {
+  const res = await fetch('/api/auth');
+  const { authenticated } = await res.json();
+  if (authenticated) {
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('appView').style.display = 'block';
+    await loadContent();
+  } else {
+    document.getElementById('loginView').style.display = 'block';
+    document.getElementById('appView').style.display = 'none';
+  }
+}
+
+document.getElementById('pwd').addEventListener('keydown', e => {
+  if (e.key === 'Enter') login();
+});
+
+async function login() {
+  const password = document.getElementById('pwd').value;
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password })
+  });
+  if (res.ok) {
+    document.getElementById('loginErr').textContent = '';
+    init();
+  } else {
+    const d = await res.json().catch(() => ({}));
+    document.getElementById('loginErr').textContent = d.error || 'Ошибка входа';
+  }
+}
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST' });
+  init();
+}
+
+async function loadContent() {
+  const res = await fetch('/api/content', { cache: 'no-store' });
+  state = await res.json();
+  renderPrices();
+  renderPhotos();
+  renderPromos();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['prices', 'photos', 'promos'].forEach(id => {
+    document.getElementById('tab-' + id).style.display = id === name ? 'block' : 'none';
+  });
+}
+
+function renderPrices() {
+  const container = document.getElementById('tab-prices');
+  container.innerHTML = Object.entries(state.prices).map(([key, cat]) => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px">
+        <input value="${esc(cat.title)}" onchange="state.prices['${key}'].title=this.value" style="font-weight:800;max-width:340px">
+        <button class="btn btn-blue" onclick="addPriceRow('${key}')">+ Услуга</button>
+      </div>
+      ${cat.rows.map((r, i) => `
+        <div class="row">
+          <input value="${esc(r[0])}" placeholder="Название услуги" onchange="state.prices['${key}'].rows[${i}][0]=this.value">
+          <input value="${esc(r[1])}" placeholder="Цена (напр. от 1500 ₽)" onchange="state.prices['${key}'].rows[${i}][1]=this.value">
+          <button class="btn btn-red" onclick="delPriceRow('${key}', ${i})">Удалить</button>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function addPriceRow(key) {
+  state.prices[key].rows.push(['Новая услуга', 'от 1000 ₽']);
+  renderPrices();
+}
+
+function delPriceRow(key, idx) {
+  state.prices[key].rows.splice(idx, 1);
+  renderPrices();
+}
+
+function renderPhotos() {
+  document.getElementById('heroInput').value = state.heroImage || '';
+  document.getElementById('heroPreview').src = state.heroImage || '';
+  const grid = document.getElementById('galleryGrid');
+  grid.innerHTML = state.gallery.map((g, i) => `
+    <div class="gal-item">
+      <img src="${esc(g.src)}" alt="">
+      <input value="${esc(g.alt)}" placeholder="Описание (alt)" onchange="state.gallery[${i}].alt=this.value">
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost" style="flex:1;justify-content:center;font-size:12px;padding:7px" onclick="setAsHero(${i})">На фон</button>
+        <button class="btn btn-red" style="font-size:12px;padding:7px 10px" onclick="delGallery(${i})">Удалить</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setAsHero(idx) {
+  state.heroImage = state.gallery[idx].src;
+  renderPhotos();
+  toast('Установлено как главное фото (не забудьте сохранить)');
+}
+
+async function delGallery(idx) {
+  const item = state.gallery[idx];
+  state.gallery.splice(idx, 1);
+  if (item && item.src && item.src.startsWith('images/uploads/')) {
+    await fetch('/api/upload', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ src: item.src })
+    }).catch(() => {});
+  }
+  renderPhotos();
+}
+
+async function uploadFile(file) {
+  const res = await fetch('/api/upload', {
+    method: 'POST',
+    headers: { 'X-Filename': encodeURIComponent(file.name) },
+    body: file
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Ошибка загрузки');
+  return data.src;
+}
+
+async function uploadHero(input) {
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    state.heroImage = await uploadFile(file);
+    renderPhotos();
+    toast('Фото загружено. Нажмите «Сохранить изменения»');
+  } catch (e) {
+    toast(e.message, true);
+  }
+  input.value = '';
+}
+
+async function uploadGallery(input) {
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    const src = await uploadFile(file);
+    state.gallery.push({ src, alt: 'Фото сервиса' });
+    renderPhotos();
+    toast('Фото добавлено в галерею. Нажмите «Сохранить изменения»');
+  } catch (e) {
+    toast(e.message, true);
+  }
+  input.value = '';
+}
+
+function renderPromos() {
+  const list = document.getElementById('promosList');
+  if (!state.promos.length) {
+    list.innerHTML = '<p style="color:var(--muted)">Акций пока нет.</p>';
+    return;
+  }
+  list.innerHTML = state.promos.map((p, i) => `
+    <div style="border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card2)">
+      <div class="promo-row">
+        <input value="${esc(p.title)}" placeholder="Заголовок акции" onchange="state.promos[${i}].title=this.value">
+        <input value="${esc(p.badge || '')}" placeholder="Бейдж (АКЦИЯ / -20%)" onchange="state.promos[${i}].badge=this.value">
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--txt)">
+            <input type="checkbox" ${p.active ? 'checked' : ''} onchange="state.promos[${i}].active=this.checked" style="width:auto">
+            Активна
+          </label>
+          <button class="btn btn-red" onclick="state.promos.splice(${i},1);renderPromos()">Удалить</button>
+        </div>
+      </div>
+      <textarea rows="2" placeholder="Описание акции" onchange="state.promos[${i}].description=this.value">${esc(p.description || '')}</textarea>
+    </div>
+  `).join('');
+}
+
+function addPromo() {
+  state.promos.push({
+    id: 'promo-' + Date.now(),
+    title: 'Новая акция',
+    description: 'Условия акции...',
+    badge: 'АКЦИЯ',
+    active: true
+  });
+  renderPromos();
+}
+
+async function saveAll() {
+  const res = await fetch('/api/content', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(state)
+  });
+  if (res.ok) {
+    toast('Изменения сохранены!');
+  } else {
+    const d = await res.json().catch(() => ({}));
+    toast(d.error || 'Ошибка сохранения', true);
+  }
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+init();
+</script>
+</body>
+</html>

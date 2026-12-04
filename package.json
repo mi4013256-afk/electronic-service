@@ -1,0 +1,9 @@
+{
+  "name": "electronic-service",
+  "version": "1.0.0",
+  "description": "Сервисный центр Электроник — сайт и лёгкая админ-панель",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

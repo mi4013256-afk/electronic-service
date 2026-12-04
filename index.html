@@ -5,12 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Электроник — ремонт электроники в Томске | Красноармейская 101А</title>
 <meta name="description" content="Сервисный центр Электроник в Томске. Ремонт телефонов, планшетов и ноутбуков от 1500 ₽. Пн–Вс 10:00–20:00. Красноармейская 101А. Диагностика, компонентный и программный ремонт.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Электроник — ремонт электроники в Томске | Красноармейская 101А">
+<meta property="og:description" content="Сервисный центр Электроник в Томске. Ремонт смартфонов, планшетов и ноутбуков от 1500 ₽. Бесплатная диагностика. Пн–Вс 10:00–20:00.">
+<meta property="og:image" content="images/1.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Электроник",
+  "description": "Сервисный центр по ремонту смартфонов, планшетов и ноутбуков в Томске. Мобильный, компонентный и программный ремонт, скупка техники и аксессуары.",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "ул. Красноармейская, 101А, 1 этаж",
+    "addressLocality": "Томск",
+    "addressRegion": "Томская область",
+    "postalCode": "634034",
+    "addressCountry": "RU"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 56.462541,
+    "longitude": 84.966010
+  },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+    "opens": "10:00",
+    "closes": "20:00"
+  },
+  "priceRange": "от 1500 ₽"
+}
+</script>
 <!-- Иконки: Tabler Icons (MIT) — https://github.com/tabler/tabler-icons -->
 <link rel="icon" type="image/png" href="images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{
+  font-family:'Palui SP';
+  src:url('fonts/PaluiSP-Bold.otf') format('opentype');
+  font-weight:700;
+  font-style:normal;
+  font-display:swap;
+}
 :root{
   --bg:#08080A;
   --bg2:#0E0E11;
@@ -25,7 +64,7 @@
   --blue-glow:rgba(35,64,255,.45);
   --lime:#D8FF2E;
   --r:22px;
-  --font-d:'Unbounded',sans-serif;
+  --font-d:'Palui SP','Unbounded',sans-serif;
   --font-b:'Manrope',sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -74,7 +113,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(18px)
 .badge i{width:8px;height:8px;border-radius:50%;background:#3DFF6E;box-shadow:0 0 12px #3DFF6E;animation:pulse 2s infinite}
 .badge.closed i{background:#FF5A5A;box-shadow:0 0 12px #FF5A5A}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-h1{font-family:var(--font-d);font-weight:800;font-size:clamp(38px,7vw,92px);line-height:1.02;letter-spacing:-.01em;margin:26px 0 22px;text-transform:uppercase}
+h1{font-family:var(--font-d);font-weight:800;font-size:clamp(30px,5.2vw,68px);line-height:1.06;letter-spacing:-.01em;margin:26px 0 22px;text-transform:uppercase}
 h1 .blue{color:#fff}
 h1 .fill-blue{color:var(--blue2);text-shadow:0 0 60px var(--blue-glow)}
 .hero-sub{max-width:560px;color:#D6D6DB;font-size:clamp(15px,1.6vw,18px);line-height:1.65}
@@ -106,7 +145,7 @@ section{padding:92px 0}
 .sec-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:40px;flex-wrap:wrap}
 .sec-label{font-size:12.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--blue2);display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .sec-label::before{content:'';width:28px;height:2px;background:var(--blue2);display:inline-block;border-radius:2px}
-h2{font-family:var(--font-d);font-weight:700;font-size:clamp(26px,4vw,46px);line-height:1.12;letter-spacing:-.01em}
+h2{font-family:var(--font-d);font-weight:700;font-size:clamp(22px,3.2vw,36px);line-height:1.15;letter-spacing:-.01em}
 h2 span{color:var(--muted2)}
 .sec-desc{color:var(--muted);max-width:420px;font-size:15.5px}
 
@@ -184,7 +223,9 @@ h2 span{color:var(--muted2)}
 .msg.vk svg{stroke:#fff}
 .msg:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .map-box{border-radius:24px;overflow:hidden;border:1px solid var(--line);position:relative;min-height:420px;background:#111}
-.map-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.15) contrast(1.05)}
+.map-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:invert(92%) hue-rotate(180deg) brightness(95%) contrast(92%) saturate(.8)}
+.reviews-scroll{scrollbar-width:none;-ms-overflow-style:none}
+.reviews-scroll::-webkit-scrollbar{display:none}
 .map-pin{position:absolute;left:18px;bottom:18px;background:#0B0B0E;border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-size:13.5px;display:flex;gap:10px;align-items:center;z-index:2}
 .map-pin b{display:block;font-size:14px}
 
@@ -308,7 +349,7 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
     <div class="hero-card">
       <div class="mini-card">
         <span class="mini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg></span>
-        <div><b>Красноармейская, 101А, 1 этаж</b><span>рядом с «Сибирским цирюльником»</span></div>
+        <div><b>Красноармейская, 101А, 1 этаж</b></div>
       </div>
       <a class="mini-card" href="tel:+79952920713">
         <span class="mini-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg></span>
@@ -339,10 +380,19 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
   </div>
 </section>
 
+<section class="promos-sec" id="promos" style="display:none;padding-top:0">
+  <div class="wrap">
+    <div class="sec-top rv in">
+      <div><div class="sec-label">Спецпредложения</div><h2>Акции <span>и бонусы</span></h2></div>
+    </div>
+    <div id="promosGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px"></div>
+  </div>
+</section>
+
 <section class="price-sec" id="price">
   <div class="wrap">
     <div class="sec-top rv">
-      <div><div class="sec-label">Прайс · осень 2025</div><h2>Честные цены.<br><span>Без «сюрпризов» в чеке</span></h2></div>
+      <div><div class="sec-label">Прайс</div><h2>Честные цены.<br><span>Без «сюрпризов» в чеке</span></h2></div>
       <p class="sec-desc">Точную стоимость называем после бесплатной диагностики. Ниже — стартовые цены.</p>
     </div>
     <div class="tabs rv">
@@ -385,7 +435,6 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
   <div class="wrap">
     <div class="sec-top rv">
       <div><div class="sec-label">Сервис</div><h2>Загляни <span>к нам внутрь</span></h2></div>
-      <p class="sec-desc">Красноармейская 101А, 1 этаж. Мы рядом с магазином «Сибирский цирюльник» — тебя встретит витрина с чехлами.</p>
     </div>
     <div class="gal rv">
       <a href="images/1.png" target="_blank"><img src="images/1.png" alt="Витрина сервиса" loading="lazy"></a>
@@ -393,6 +442,35 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
       <a href="images/3.png" target="_blank"><img src="images/3.png" alt="Зал сервиса" loading="lazy"></a>
       <a href="images/4.png" target="_blank"><img src="images/4.png" alt="Точка Электроник" loading="lazy"></a>
       <a href="images/5.png" target="_blank"><img src="images/5.png" alt="Чехлы и аксессуары" loading="lazy"></a>
+    </div>
+  </div>
+</section>
+
+<section id="reviews" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-top rv">
+      <div><div class="sec-label">Отзывы</div><h2>Что говорят <span>клиенты</span></h2></div>
+    </div>
+    <div class="rv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;align-items:start">
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:32px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-family:var(--font-d);font-size:22px;line-height:1.1;color:#fff">ОТЗЫВЫ 2ГИС</span>
+          <span style="color:var(--lime);font-size:18px;letter-spacing:2px">★★★★★</span>
+        </div>
+        <p style="color:var(--muted);font-size:15px;line-height:1.6">Актуальный рейтинг и реальные отзывы наших клиентов всегда доступны в карточке сервиса на 2ГИС.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;padding-top:6px;border-top:1px solid var(--line);font-size:14px;color:var(--txt)">
+          <div>✓ Берёмся за сложный компонентный ремонт</div>
+          <div>✓ Озвучиваем цену до начала работ</div>
+          <div>✓ Гарантия на запчасти и работу</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <a href="https://2gis.ru/tomsk/firm/70000001111184179/tab/reviews" target="_blank" class="btn btn-blue">Все отзывы в 2ГИС</a>
+        </div>
+      </div>
+      <div class="reviews-scroll" style="border:1px solid var(--line);border-radius:var(--r);overflow-y:auto;overflow-x:hidden;max-height:620px;background:#121216">
+        <iframe id="big_dark_70000001111184179" frameborder="0" scrolling="no" width="100%" height="824px" style="display:block;border:0" sandbox="allow-modals allow-forms allow-scripts allow-same-origin allow-popups allow-top-navigation-by-user-activation"></iframe>
+        <script type="text/javascript">((r,u)=>{const l=document.getElementById(r);l.contentWindow.document.open(),l.contentWindow.document.write(decodeURIComponent(escape(atob(u)))+'<style>html,body{overflow-y:auto!important;height:auto!important}</style>'),l.contentWindow.document.close()})("big_dark_70000001111184179", "PGhlYWQ+PHNjcmlwdCB0eXBlPSJ0ZXh0L2phdmFzY3JpcHQiPgogICAgd2luZG93Ll9fc2l6ZV9fPSdiaWcnOwogICAgd2luZG93Ll9fdGhlbWVfXz0nZGFyayc7CiAgICB3aW5kb3cuX19icmFuY2hJZF9fPSc3MDAwMDAwMTExMTE4NDE3OScKICAgIHdpbmRvdy5fX29yZ0lkX189JzcwMDAwMDAxMTExMTg0MTc4JwogICA8L3NjcmlwdD48c2NyaXB0IGNyb3Nzb3JpZ2luPSJhbm9ueW1vdXMiIHR5cGU9Im1vZHVsZSIgc3JjPSJodHRwczovL2Rpc2suMmdpcy5jb20vd2lkZ2V0LWNvbnN0cnVjdG9yL2Fzc2V0cy9pZnJhbWUuanMiPjwvc2NyaXB0PjxsaW5rIHJlbD0ibW9kdWxlcHJlbG9hZCIgY3Jvc3NvcmlnaW49ImFub255bW91cyIgaHJlZj0iaHR0cHM6Ly9kaXNrLjJnaXMuY29tL3dpZGdldC1jb25zdHJ1Y3Rvci9hc3NldHMvZGVmYXVsdHMuanMiPjxsaW5rIHJlbD0ic3R5bGVzaGVldCIgY3Jvc3NvcmlnaW49ImFub255bW91cyIgaHJlZj0iaHR0cHM6Ly9kaXNrLjJnaXMuY29tL3dpZGdldC1jb25zdHJ1Y3Rvci9hc3NldHMvZGVmYXVsdHMuY3NzIj48L2hlYWQ+PGJvZHk+PGRpdiBpZD0iaWZyYW1lIj48L2Rpdj48L2JvZHk+")</script>
+      </div>
     </div>
   </div>
 </section>
@@ -406,7 +484,7 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
       <div class="c-card rv">
         <div class="c-row">
           <div class="c-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg></div>
-          <div><div class="c-lbl">Адрес</div><div class="c-val">Томск, Красноармейская, 101А<small>1 этаж, рядом с магазином «Сибирский цирюльник», Кировский район, 634034</small></div></div>
+          <div><div class="c-lbl">Адрес</div><div class="c-val">Томск, Красноармейская, 101А<small>1 этаж, Кировский район, 634034</small></div></div>
         </div>
         <div class="c-row">
           <div class="c-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 7v5l3 3"/></svg></div>
@@ -427,7 +505,7 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
         </div>
       </div>
       <div class="map-box rv">
-        <iframe src="https://yandex.ru/map-widget/v1/?text=Томск, Красноармейская улица 101А&z=17" loading="lazy" title="Карта — Электроник, Томск"></iframe>
+        <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=84.9620%2C56.4605%2C84.9700%2C56.4645&amp;layer=mapnik&amp;marker=56.462541%2C84.966010" loading="lazy" title="Карта — Электроник, Томск"></iframe>
         <div class="map-pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D5BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg><div><b>Электроник</b>Красноармейская, 101А</div></div>
       </div>
     </div>
@@ -506,6 +584,45 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   t.classList.add('active'); renderPrice(t.dataset.tab);
 }));
+
+// Load dynamic content from lightweight backend
+fetch('/api/content', { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : null)
+  .then(data => {
+    if (!data) return;
+    if (data.prices) {
+      Object.assign(PRICES, data.prices);
+      const activeTab = document.querySelector('.tab.active')?.dataset.tab || 'm';
+      renderPrice(activeTab);
+    }
+    if (data.heroImage) {
+      const heroImg = document.querySelector('.hero-bg img');
+      if (heroImg) heroImg.src = data.heroImage;
+    }
+    if (Array.isArray(data.gallery) && data.gallery.length) {
+      const gal = document.querySelector('#gallery .gal');
+      if (gal) {
+        gal.innerHTML = data.gallery.map(g => {
+          const src = String(g.src || '').replace(/"/g, '&quot;');
+          const alt = String(g.alt || '').replace(/"/g, '&quot;');
+          return `<a href="${src}" target="_blank"><img src="${src}" alt="${alt}" loading="lazy"></a>`;
+        }).join('');
+      }
+    }
+    if (Array.isArray(data.promos)) {
+      const activePromos = data.promos.filter(p => p && p.active);
+      const sec = document.getElementById('promos');
+      const grid = document.getElementById('promosGrid');
+      if (sec && grid && activePromos.length) {
+        sec.style.display = 'block';
+        grid.innerHTML = activePromos.map(p => {
+          const badge = p.badge ? `<span style="display:inline-block;background:var(--lime);color:#08080A;font-size:11px;font-weight:800;padding:4px 10px;border-radius:100px;margin-bottom:12px;letter-spacing:.04em">${String(p.badge).replace(/</g,'&lt;')}</span>` : '';
+          return `<div style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px">${badge}<h3 style="font-family:var(--font-d);font-size:18px;margin-bottom:8px">${String(p.title || '').replace(/</g,'&lt;')}</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.55">${String(p.description || '').replace(/</g,'&lt;')}</p></div>`;
+        }).join('');
+      }
+    }
+  })
+  .catch(() => {});
 
 // marquee duplicate
 const mq = document.getElementById('mq');

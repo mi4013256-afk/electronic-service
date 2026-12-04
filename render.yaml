@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: electronic-service
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: ADMIN_PASSWORD
+        value: admin123
