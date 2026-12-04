@@ -113,6 +113,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-wei
 
 <script>
 let state = { prices: {}, heroImage: '', gallery: [], promos: [] };
+const pendingDeletes = new Set();
 
 function toast(msg, isErr = false) {
   const el = document.getElementById('toast');
@@ -162,11 +163,26 @@ async function logout() {
 }
 
 async function loadContent() {
-  const res = await fetch('/api/content', { cache: 'no-store' });
-  state = await res.json();
-  renderPrices();
-  renderPhotos();
-  renderPromos();
+  try {
+    const res = await fetch('/api/content', { cache: 'no-store' });
+    if (!res.ok) {
+      toast('Не удалось загрузить данные', true);
+      return;
+    }
+    const data = await res.json();
+    state = {
+      prices: data.prices && typeof data.prices === 'object' ? data.prices : {},
+      heroImage: typeof data.heroImage === 'string' ? data.heroImage : '',
+      gallery: Array.isArray(data.gallery) ? data.gallery : [],
+      promos: Array.isArray(data.promos) ? data.promos : []
+    };
+    pendingDeletes.clear();
+    renderPrices();
+    renderPhotos();
+    renderPromos();
+  } catch {
+    toast('Ошибка загрузки данных', true);
+  }
 }
 
 function switchTab(name, btn) {
@@ -182,14 +198,14 @@ function renderPrices() {
   container.innerHTML = Object.entries(state.prices).map(([key, cat]) => `
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px">
-        <input value="${esc(cat.title)}" onchange="state.prices['${key}'].title=this.value" style="font-weight:800;max-width:340px">
-        <button class="btn btn-blue" onclick="addPriceRow('${key}')">+ Услуга</button>
+        <input value="${esc(cat.title)}" oninput="state.prices['${esc(key)}'].title=this.value" style="font-weight:800;max-width:340px">
+        <button class="btn btn-blue" onclick="addPriceRow('${esc(key)}')">+ Услуга</button>
       </div>
       ${cat.rows.map((r, i) => `
         <div class="row">
-          <input value="${esc(r[0])}" placeholder="Название услуги" onchange="state.prices['${key}'].rows[${i}][0]=this.value">
-          <input value="${esc(r[1])}" placeholder="Цена (напр. от 1500 ₽)" onchange="state.prices['${key}'].rows[${i}][1]=this.value">
-          <button class="btn btn-red" onclick="delPriceRow('${key}', ${i})">Удалить</button>
+          <input value="${esc(r[0])}" placeholder="Название услуги" oninput="state.prices['${esc(key)}'].rows[${i}][0]=this.value">
+          <input value="${esc(r[1])}" placeholder="Цена (напр. от 1500 ₽)" oninput="state.prices['${esc(key)}'].rows[${i}][1]=this.value">
+          <button class="btn btn-red" onclick="delPriceRow('${esc(key)}', ${i})">Удалить</button>
         </div>
       `).join('')}
     </div>
@@ -228,17 +244,14 @@ function setAsHero(idx) {
   toast('Установлено как главное фото (не забудьте сохранить)');
 }
 
-async function delGallery(idx) {
+function delGallery(idx) {
   const item = state.gallery[idx];
   state.gallery.splice(idx, 1);
   if (item && item.src && item.src.startsWith('images/uploads/')) {
-    await fetch('/api/upload', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ src: item.src })
-    }).catch(() => {});
+    pendingDeletes.add(item.src);
   }
   renderPhotos();
+  toast('Фото удалено из списка. Нажмите «Сохранить изменения»');
 }
 
 async function uploadFile(file) {
@@ -247,7 +260,11 @@ async function uploadFile(file) {
     headers: { 'X-Filename': encodeURIComponent(file.name) },
     body: file
   });
-  const data = await res.json();
+  if (res.status === 401) {
+    init();
+    throw new Error('Сессия истекла, войдите снова');
+  }
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Ошибка загрузки');
   return data.src;
 }
@@ -256,7 +273,11 @@ async function uploadHero(input) {
   const file = input.files[0];
   if (!file) return;
   try {
+    const prev = state.heroImage;
     state.heroImage = await uploadFile(file);
+    if (prev && prev.startsWith('images/uploads/') && prev !== state.heroImage) {
+      pendingDeletes.add(prev);
+    }
     renderPhotos();
     toast('Фото загружено. Нажмите «Сохранить изменения»');
   } catch (e) {
@@ -288,8 +309,8 @@ function renderPromos() {
   list.innerHTML = state.promos.map((p, i) => `
     <div style="border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card2)">
       <div class="promo-row">
-        <input value="${esc(p.title)}" placeholder="Заголовок акции" onchange="state.promos[${i}].title=this.value">
-        <input value="${esc(p.badge || '')}" placeholder="Бейдж (АКЦИЯ / -20%)" onchange="state.promos[${i}].badge=this.value">
+        <input value="${esc(p.title)}" placeholder="Заголовок акции" oninput="state.promos[${i}].title=this.value">
+        <input value="${esc(p.badge || '')}" placeholder="Бейдж (АКЦИЯ / -20%)" oninput="state.promos[${i}].badge=this.value">
         <div style="display:flex;gap:8px;align-items:center">
           <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--txt)">
             <input type="checkbox" ${p.active ? 'checked' : ''} onchange="state.promos[${i}].active=this.checked" style="width:auto">
@@ -298,7 +319,7 @@ function renderPromos() {
           <button class="btn btn-red" onclick="state.promos.splice(${i},1);renderPromos()">Удалить</button>
         </div>
       </div>
-      <textarea rows="2" placeholder="Описание акции" onchange="state.promos[${i}].description=this.value">${esc(p.description || '')}</textarea>
+      <textarea rows="2" placeholder="Описание акции" oninput="state.promos[${i}].description=this.value">${esc(p.description || '')}</textarea>
     </div>
   `).join('');
 }
@@ -320,7 +341,23 @@ async function saveAll() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(state)
   });
+  if (res.status === 401) {
+    toast('Сессия истекла, войдите снова', true);
+    init();
+    return;
+  }
   if (res.ok) {
+    const used = new Set([state.heroImage, ...state.gallery.map(g => g.src)]);
+    for (const src of pendingDeletes) {
+      if (!used.has(src)) {
+        await fetch('/api/upload', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ src })
+        }).catch(() => {});
+      }
+    }
+    pendingDeletes.clear();
     toast('Изменения сохранены!');
   } else {
     const d = await res.json().catch(() => ({}));

@@ -18,6 +18,29 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 // In-memory sessions: token -> expiresAt (ms)
 const sessions = new Map();
 const SESSION_TTL = 24 * 60 * 60 * 1000; // 24 hours
+setInterval(() => {
+  const now = Date.now();
+  for (const [token, exp] of sessions) {
+    if (exp < now) sessions.delete(token);
+  }
+}, 60 * 60 * 1000).unref();
+
+// In-memory login rate limiter: ip -> { count, resetAt }
+const loginAttempts = new Map();
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_ATTEMPTS = 10;
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) {
+    return fwd.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function isHttps(req) {
+  return req.headers['x-forwarded-proto'] === 'https' || Boolean(req.socket?.encrypted);
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -77,17 +100,30 @@ function readBody(req, limitBytes = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
+    let settled = false;
     req.on('data', (chunk) => {
+      if (settled) return;
       total += chunk.length;
       if (total > limitBytes) {
+        settled = true;
+        req.pause();
         reject(new Error('PAYLOAD_TOO_LARGE'));
-        req.destroy();
         return;
       }
       chunks.push(chunk);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks)));
-    req.on('error', reject);
+    req.on('end', () => {
+      if (!settled) {
+        settled = true;
+        resolve(Buffer.concat(chunks));
+      }
+    });
+    req.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    });
   });
 }
 
@@ -99,18 +135,46 @@ function serveFile(res, filePath, cacheControl = 'no-cache') {
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Content-Length': stat.size,
-      'Cache-Control': cacheControl
-    });
+      'Cache-Control': cacheControl,
+      'X-Content-Type-Options': 'nosniff'
+    };
+    if (ext === '.svg') {
+      headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
+    }
+    res.writeHead(200, headers);
     fs.createReadStream(filePath).pipe(res);
   });
 }
 
+function validateContentPayload(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+  if (!data.prices || typeof data.prices !== 'object' || Array.isArray(data.prices)) return false;
+  for (const cat of Object.values(data.prices)) {
+    if (!cat || typeof cat !== 'object' || typeof cat.title !== 'string' || !Array.isArray(cat.rows)) {
+      return false;
+    }
+    for (const row of cat.rows) {
+      if (!Array.isArray(row) || row.length < 2 || typeof row[0] !== 'string' || typeof row[1] !== 'string') {
+        return false;
+      }
+    }
+  }
+  if (data.heroImage !== undefined && typeof data.heroImage !== 'string') return false;
+  if (!Array.isArray(data.gallery) || !Array.isArray(data.promos)) return false;
+  return true;
+}
+
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const pathname = decodeURIComponent(url.pathname);
+  let pathname;
+  try {
+    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    return sendJson(res, 400, { error: 'Некорректный URL' });
+  }
 
   // API routes
   if (pathname === '/api/content' && req.method === 'GET') {
@@ -130,19 +194,29 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/login' && req.method === 'POST') {
+    const ip = getClientIp(req);
+    const now = Date.now();
+    const rec = loginAttempts.get(ip);
+    if (rec && rec.resetAt > now && rec.count >= LOGIN_MAX_ATTEMPTS) {
+      return sendJson(res, 429, { error: 'Слишком много попыток входа. Попробуйте позже.' });
+    }
     try {
       const buf = await readBody(req, 16 * 1024);
       const { password } = JSON.parse(buf.toString('utf8') || '{}');
       if (typeof password !== 'string' || password !== ADMIN_PASSWORD) {
+        const next = rec && rec.resetAt > now ? { count: rec.count + 1, resetAt: rec.resetAt } : { count: 1, resetAt: now + LOGIN_WINDOW_MS };
+        loginAttempts.set(ip, next);
         return sendJson(res, 401, { error: 'Неверный пароль' });
       }
+      loginAttempts.delete(ip);
       const token = crypto.randomBytes(24).toString('hex');
       sessions.set(token, Date.now() + SESSION_TTL);
+      const secureFlag = isHttps(req) ? '; Secure' : '';
       return sendJson(
         res,
         200,
         { ok: true },
-        { 'Set-Cookie': `admin_token=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL / 1000}` }
+        { 'Set-Cookie': `admin_token=${token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SESSION_TTL / 1000}${secureFlag}` }
       );
     } catch {
       return sendJson(res, 400, { error: 'Некорректный запрос' });
@@ -152,11 +226,12 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/logout' && req.method === 'POST') {
     const cookies = parseCookies(req);
     if (cookies.admin_token) sessions.delete(cookies.admin_token);
+    const secureFlag = isHttps(req) ? '; Secure' : '';
     return sendJson(
       res,
       200,
       { ok: true },
-      { 'Set-Cookie': 'admin_token=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0' }
+      { 'Set-Cookie': `admin_token=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${secureFlag}` }
     );
   }
 
@@ -165,19 +240,25 @@ const server = http.createServer(async (req, res) => {
     try {
       const buf = await readBody(req, 512 * 1024);
       const data = JSON.parse(buf.toString('utf8'));
-      if (!data || typeof data !== 'object' || !data.prices || !Array.isArray(data.gallery) || !Array.isArray(data.promos)) {
+      if (!validateContentPayload(data)) {
         return sendJson(res, 400, { error: 'Неверная структура данных' });
       }
-      await fs.promises.writeFile(DATA_FILE, JSON.stringify(data, null, 2), 'utf8');
+      const tmpFile = `${DATA_FILE}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+      await fs.promises.writeFile(tmpFile, JSON.stringify(data, null, 2), 'utf8');
+      await fs.promises.rename(tmpFile, DATA_FILE);
       return sendJson(res, 200, { ok: true });
     } catch (e) {
-      return sendJson(res, 400, { error: e.message === 'PAYLOAD_TOO_LARGE' ? 'Слишком большой размер данных' : 'Ошибка сохранения' });
+      const status = e.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400;
+      return sendJson(res, status, { error: e.message === 'PAYLOAD_TOO_LARGE' ? 'Слишком большой размер данных' : 'Ошибка сохранения' });
     }
   }
 
   if (pathname === '/api/upload' && req.method === 'POST') {
     if (!isAuthenticated(req)) return sendJson(res, 401, { error: 'Требуется авторизация' });
-    const rawName = String(req.headers['x-filename'] || 'image.png');
+    let rawName = String(req.headers['x-filename'] || 'image.png');
+    try {
+      rawName = decodeURIComponent(rawName);
+    } catch {}
     const ext = path.extname(rawName).toLowerCase();
     if (!ALLOWED_IMAGE_EXT.has(ext)) {
       return sendJson(res, 400, { error: 'Допустимы только PNG, JPG, WEBP, GIF, SVG' });
@@ -188,10 +269,14 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const buf = await readBody(req, MAX_UPLOAD_BYTES);
+      if (!buf.length) {
+        return sendJson(res, 400, { error: 'Пустой файл' });
+      }
       await fs.promises.writeFile(destPath, buf);
       return sendJson(res, 200, { src: `images/uploads/${fileName}` });
     } catch (e) {
-      return sendJson(res, 400, { error: e.message === 'PAYLOAD_TOO_LARGE' ? 'Файл больше 10 МБ' : 'Ошибка загрузки' });
+      const status = e.message === 'PAYLOAD_TOO_LARGE' ? 413 : 400;
+      return sendJson(res, status, { error: e.message === 'PAYLOAD_TOO_LARGE' ? 'Файл больше 10 МБ' : 'Ошибка загрузки' });
     }
   }
 
@@ -222,21 +307,30 @@ const server = http.createServer(async (req, res) => {
     return serveFile(res, path.join(ROOT_DIR, 'admin.html'), 'no-cache');
   }
 
-  const safePath = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
-  const fullPath = path.join(ROOT_DIR, safePath);
-  if (!fullPath.startsWith(ROOT_DIR)) {
-    res.writeHead(403);
-    res.end('Forbidden');
-    return;
-  }
-  // Block direct access to server.js, package.json, data/
-  if (safePath.startsWith(`${path.sep}data`) || safePath === `${path.sep}server.js` || safePath === `${path.sep}package.json`) {
+  const relUrl = pathname.replace(/\\/g, '/').replace(/^\/+/, '');
+  const fullPath = path.resolve(ROOT_DIR, relUrl);
+  const relToRoot = path.relative(ROOT_DIR, fullPath);
+  if (!relToRoot || relToRoot.startsWith('..') || path.isAbsolute(relToRoot)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
   }
 
-  const isAsset = pathname.startsWith('/images/') || pathname.startsWith('/SVG/') || pathname.startsWith('/fonts/');
+  const normRel = relToRoot.replace(/\\/g, '/').toLowerCase();
+  const segments = normRel.split('/');
+  const blockedFiles = new Set(['server.js', 'package.json', 'package-lock.json', 'render.yaml']);
+  if (
+    segments.some(s => s.startsWith('.')) ||
+    segments[0] === 'data' ||
+    segments[0] === 'node_modules' ||
+    blockedFiles.has(normRel)
+  ) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
+
+  const isAsset = normRel.startsWith('images/') || normRel.startsWith('svg/') || normRel.startsWith('fonts/');
   return serveFile(res, fullPath, isAsset ? 'public, max-age=86400' : 'no-cache');
 });
 

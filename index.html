@@ -195,7 +195,7 @@ h2 span{color:var(--muted2)}
 .step:last-child::after{content:'✓';color:var(--blue2)}
 
 /* GALLERY */
-.gal{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:260px 260px;gap:14px}
+.gal{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-auto-rows:260px;gap:14px}
 .gal a{border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--line);display:block}
 .gal a:first-child{grid-row:span 2}
 .gal img{width:100%;height:100%;object-fit:cover;transition:.6s}
@@ -270,7 +270,7 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
   .grid6{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:1fr 1fr}
   .contact-grid{grid-template-columns:1fr}
-  .gal{grid-template-columns:1fr 1fr;grid-template-rows:220px 220px 220px}
+  .gal{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:220px}
   .ft{grid-template-columns:1fr 1fr}
 }
 @media(max-width:640px){
@@ -311,10 +311,10 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
       Томск, ул. Красноармейская, 101А
     </div>
     <div class="hd-right">
-      <a class="soc" href="https://vk.ru/electronic_tsk" target="_blank" aria-label="ВКонтакте"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M27.55,35.19V28.55c4.46.68,5.87,4.19,8.71,6.64H43.5a29.36,29.36,0,0,0-7.9-10.47c2.6-3.58,5.36-6.95,6.71-12.06H35.73c-2.58,3.91-3.94,8.49-8.18,11.51V12.66H18l2.28,2.82,0,10.05c-3.7-.43-6.2-7.2-8.91-12.87H4.5C7,20.32,12.26,37.13,27.55,35.19Z"/></svg></a>
-      <a class="soc max" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank" aria-label="Max"><img src="SVG/Max_logo.svg" alt="Max"></a>
+      <a class="soc" href="https://vk.ru/electronic_tsk" target="_blank" rel="noopener noreferrer" aria-label="ВКонтакте"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M27.55,35.19V28.55c4.46.68,5.87,4.19,8.71,6.64H43.5a29.36,29.36,0,0,0-7.9-10.47c2.6-3.58,5.36-6.95,6.71-12.06H35.73c-2.58,3.91-3.94,8.49-8.18,11.51V12.66H18l2.28,2.82,0,10.05c-3.7-.43-6.2-7.2-8.91-12.87H4.5C7,20.32,12.26,37.13,27.55,35.19Z"/></svg></a>
+      <a class="soc max" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank" rel="noopener noreferrer" aria-label="Max"><img src="SVG/Max_logo.svg" alt="Max"></a>
       <button class="btn btn-blue hd-cta" onclick="openModal()">Записаться</button>
-      <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
@@ -325,9 +325,10 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
   <a class="mlink" href="#steps">Как мы работаем</a>
   <a class="mlink" href="#gallery">Фото</a>
   <a class="mlink" href="#contacts">Контакты</a>
+  <button class="btn btn-blue" style="margin-top:18px;width:100%" onclick="closeMobileMenu();openModal()">Записаться на ремонт</button>
   <div class="row">
-    <a class="btn btn-blue" style="flex:1" href="tel:+79952920713">Позвонить</a>
-    <a class="btn btn-ghost" style="flex:1" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank">Max</a>
+    <a class="btn btn-ghost" style="flex:1" href="tel:+79952920713">Позвонить</a>
+    <a class="btn btn-ghost" style="flex:1" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank" rel="noopener noreferrer">Max</a>
   </div>
 </div>
 
@@ -374,15 +375,14 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
       <div class="svc rv" data-n="02"><div class="svc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12"/><path d="M9 9h6v6h-6l0 -6"/><path d="M3 10h2"/><path d="M3 14h2"/><path d="M10 3v2"/><path d="M14 3v2"/><path d="M21 10h-2"/><path d="M21 14h-2"/><path d="M14 21v-2"/><path d="M10 21v-2"/></svg></div><h3>Компонентный ремонт</h3><p>Пайка CPU, устранение КЗ, замена контроллеров питания, восстановление плат.</p><div class="svc-price">от <b>2 500 ₽</b></div></div>
       <div class="svc rv" data-n="03"><div class="svc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 8l-4 4l4 4"/><path d="M17 8l4 4l-4 4"/><path d="M14 4l-4 16"/></svg></div><h3>Программный ремонт</h3><p>Перепрошивка, удаление данных, восстановление паролей и аккаунтов.</p><div class="svc-price">от <b>1 500 ₽</b></div></div>
       <div class="svc rv" data-n="04"><div class="svc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19l18 0"/><path d="M5 7a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -8"/></svg></div><h3>Планшеты и ноутбуки</h3><p>Диагностика, чистка, замена шлейфов, клавиатур и матриц. Уточняйте по телефону.</p><div class="svc-price">цена — <b>по запросу</b></div></div>
-      <div class="svc rv" data-n="05"><div class="svc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 14c0 1.657 2.686 3 6 3s6 -1.343 6 -3s-2.686 -3 -6 -3s-6 1.343 -6 3"/><path d="M9 14v4c0 1.656 2.686 3 6 3s6 -1.344 6 -3v-4"/><path d="M3 6c0 1.072 1.144 2.062 3 2.598s4.144 .536 6 0c1.856 -.536 3 -1.526 3 -2.598c0 -1.072 -1.144 -2.062 -3 -2.598s-4.144 -.536 -6 0c-1.856 .536 -3 1.526 -3 2.598"/><path d="M3 6v10c0 .888 .772 1.45 2 2"/><path d="M3 11c0 .888 .772 1.45 2 2"/></svg></div><h3>Скупка техники</h3><p>Выкупаем телефоны и электронику в любом состоянии. Оценка за 10 минут.</p><div class="svc-price">выплата — <b>сразу</b></div></div>
-      <div class="svc rv" data-n="06"><div class="svc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3"/><path d="M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3"/><path d="M4 15v-3a8 8 0 0 1 16 0v3"/></svg></div><h3>Аксессуары</h3><p>Чехлы, стёкла, зарядки, кабели. Большой витринный выбор — приходите посмотреть.</p><div class="svc-price">в <b>наличии</b></div></div>
+      <div class="svc rv" data-n="05"><div class="svc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3"/><path d="M15 15a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2l0 -3"/><path d="M4 15v-3a8 8 0 0 1 16 0v3"/></svg></div><h3>Аксессуары</h3><p>Чехлы, стёкла, зарядки, кабели. Большой витринный выбор — приходите посмотреть.</p><div class="svc-price">в <b>наличии</b></div></div>
     </div>
   </div>
 </section>
 
 <section class="promos-sec" id="promos" style="display:none;padding-top:0">
   <div class="wrap">
-    <div class="sec-top rv in">
+    <div class="sec-top rv on">
       <div><div class="sec-label">Спецпредложения</div><h2>Акции <span>и бонусы</span></h2></div>
     </div>
     <div id="promosGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px"></div>
@@ -424,7 +424,7 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
     </div>
     <div class="steps">
       <div class="step rv"><span class="step-num">ШАГ / 01</span><h3>Заявка</h3><p>Звонок, Max или VK. Описываешь проблему — называем вилку цены.</p></div>
-      <div class="step rv"><span class="step-num">ШАГ / 02</span><h3>Диагностика</h3><p>Смотрим устройство при тебе. Фиксируем цену до начала работ.</p></div>
+      <div class="step rv"><span class="step-num">ШАГ / 02</span><h3>Диагностика</h3><p>Фиксируем цену до начала работ.</p></div>
       <div class="step rv"><span class="step-num">ШАГ / 03</span><h3>Ремонт</h3><p>Меняем деталь или паяем плату. Большинство работ — в день обращения.</p></div>
       <div class="step rv"><span class="step-num">ШАГ / 04</span><h3>Проверка и оплата</h3><p>Проверяешь при нас. Платишь картой, наличными или по QR.</p></div>
     </div>
@@ -464,7 +464,7 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
           <div>✓ Гарантия на запчасти и работу</div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-          <a href="https://2gis.ru/tomsk/firm/70000001111184179/tab/reviews" target="_blank" class="btn btn-blue">Все отзывы в 2ГИС</a>
+          <a href="https://2gis.ru/tomsk/firm/70000001111184179/tab/reviews" target="_blank" rel="noopener noreferrer" class="btn btn-blue">Все отзывы в 2ГИС</a>
         </div>
       </div>
       <div class="reviews-scroll" style="border:1px solid var(--line);border-radius:var(--r);overflow-y:auto;overflow-x:hidden;max-height:620px;background:#121216">
@@ -492,14 +492,14 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
         </div>
         <div class="c-row">
           <div class="c-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg></div>
-          <div><div class="c-lbl">Телефон и почта</div><div class="c-val"><a href="tel:+79952920713">+7 995 292-07-13</a><small><a href="mailto:skupanahimova@gmail.com">skupanahimova@gmail.com</a></small></div></div>
+          <div><div class="c-lbl">Телефон</div><div class="c-val"><a href="tel:+79952920713">+7 995 292-07-13</a></div></div>
         </div>
         <div class="c-row">
           <div class="c-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1"/></svg></div>
           <div><div class="c-lbl">Напиши нам</div>
             <div class="msg-btns">
-              <a class="msg vk" href="https://vk.ru/electronic_tsk" target="_blank"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M27.55,35.19V28.55c4.46.68,5.87,4.19,8.71,6.64H43.5a29.36,29.36,0,0,0-7.9-10.47c2.6-3.58,5.36-6.95,6.71-12.06H35.73c-2.58,3.91-3.94,8.49-8.18,11.51V12.66H18l2.28,2.82,0,10.05c-3.7-.43-6.2-7.2-8.91-12.87H4.5C7,20.32,12.26,37.13,27.55,35.19Z"/></svg> ВКонтакте</a>
-              <a class="msg max" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank"><img src="SVG/Max_logo.svg" alt=""> Max</a>
+              <a class="msg vk" href="https://vk.ru/electronic_tsk" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M27.55,35.19V28.55c4.46.68,5.87,4.19,8.71,6.64H43.5a29.36,29.36,0,0,0-7.9-10.47c2.6-3.58,5.36-6.95,6.71-12.06H35.73c-2.58,3.91-3.94,8.49-8.18,11.51V12.66H18l2.28,2.82,0,10.05c-3.7-.43-6.2-7.2-8.91-12.87H4.5C7,20.32,12.26,37.13,27.55,35.19Z"/></svg> ВКонтакте</a>
+              <a class="msg max" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank" rel="noopener noreferrer"><img src="SVG/Max_logo.svg" alt=""> Max</a>
             </div>
           </div>
         </div>
@@ -520,17 +520,17 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
         <p>Ремонт электроники в Томске. Честно, быстро и с гарантией — каждый день с 10:00 до 20:00.</p>
       </div>
       <div><h4>Навигация</h4><a href="#services">Услуги</a><a href="#price">Прайс</a><a href="#gallery">Фото сервиса</a><a href="#contacts">Контакты</a></div>
-      <div><h4>Контакты</h4><a href="tel:+79952920713">+7 995 292-07-13</a><a href="mailto:skupanahimova@gmail.com">skupanahimova@gmail.com</a><span class="bl">Томск, Красноармейская, 101А</span><span class="bl">Ежедневно 10:00–20:00</span></div>
-      <div><h4>Мессенджеры</h4><a href="https://vk.ru/electronic_tsk" target="_blank">ВКонтакте</a><a href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank">Max</a></div>
+      <div><h4>Контакты</h4><a href="tel:+79952920713">+7 995 292-07-13</a><span class="bl">Томск, Красноармейская, 101А</span><span class="bl">Ежедневно 10:00–20:00</span></div>
+      <div><h4>Мессенджеры</h4><a href="https://vk.ru/electronic_tsk" target="_blank" rel="noopener noreferrer">ВКонтакте</a><a href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank" rel="noopener noreferrer">Max</a></div>
     </div>
-    <div class="ft-bottom"><span>© 2025 Электроник · Томск</span><span>Сделано с любовью к технике</span></div>
+    <div class="ft-bottom"><span>© 2026 Электроник · Томск</span></div>
   </div>
 </footer>
 
 <div class="float">
   <a class="f-tel" href="tel:+79952920713" aria-label="Позвонить"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg></a>
-  <a class="f-max" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank" aria-label="Max"><img src="SVG/Max_logo.svg" alt="Max"></a>
-  <a class="f-vk" href="https://vk.ru/electronic_tsk" target="_blank" aria-label="VK"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M27.55,35.19V28.55c4.46.68,5.87,4.19,8.71,6.64H43.5a29.36,29.36,0,0,0-7.9-10.47c2.6-3.58,5.36-6.95,6.71-12.06H35.73c-2.58,3.91-3.94,8.49-8.18,11.51V12.66H18l2.28,2.82,0,10.05c-3.7-.43-6.2-7.2-8.91-12.87H4.5C7,20.32,12.26,37.13,27.55,35.19Z"/></svg></a>
+  <a class="f-max" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank" rel="noopener noreferrer" aria-label="Max"><img src="SVG/Max_logo.svg" alt="Max"></a>
+  <a class="f-vk" href="https://vk.ru/electronic_tsk" target="_blank" rel="noopener noreferrer" aria-label="VK"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M27.55,35.19V28.55c4.46.68,5.87,4.19,8.71,6.64H43.5a29.36,29.36,0,0,0-7.9-10.47c2.6-3.58,5.36-6.95,6.71-12.06H35.73c-2.58,3.91-3.94,8.49-8.18,11.51V12.66H18l2.28,2.82,0,10.05c-3.7-.43-6.2-7.2-8.91-12.87H4.5C7,20.32,12.26,37.13,27.55,35.19Z"/></svg></a>
 </div>
 
 <div class="modal" id="modal">
@@ -540,8 +540,8 @@ footer{border-top:1px solid var(--line);background:#050506;padding:56px 0 28px}
     <h3>Записаться на ремонт</h3>
     <p>Выбери удобный способ связи:</p>
     <div class="modal-btns">
-      <a class="msg max" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank"><img src="SVG/Max_logo.svg" alt=""> Написать в Max</a>
-      <a class="msg vk" href="https://vk.ru/electronic_tsk" target="_blank"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M27.55,35.19V28.55c4.46.68,5.87,4.19,8.71,6.64H43.5a29.36,29.36,0,0,0-7.9-10.47c2.6-3.58,5.36-6.95,6.71-12.06H35.73c-2.58,3.91-3.94,8.49-8.18,11.51V12.66H18l2.28,2.82,0,10.05c-3.7-.43-6.2-7.2-8.91-12.87H4.5C7,20.32,12.26,37.13,27.55,35.19Z"/></svg> Написать ВКонтакте</a>
+      <a class="msg max" href="https://max.ru/u/f9LHodD0cOJv2s-EOMW8dWeuyrC0YdUdRWPSWzqKQUAhb1NSNGVf6IDzREw" target="_blank" rel="noopener noreferrer"><img src="SVG/Max_logo.svg" alt=""> Написать в Max</a>
+      <a class="msg vk" href="https://vk.ru/electronic_tsk" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M27.55,35.19V28.55c4.46.68,5.87,4.19,8.71,6.64H43.5a29.36,29.36,0,0,0-7.9-10.47c2.6-3.58,5.36-6.95,6.71-12.06H35.73c-2.58,3.91-3.94,8.49-8.18,11.51V12.66H18l2.28,2.82,0,10.05c-3.7-.43-6.2-7.2-8.91-12.87H4.5C7,20.32,12.26,37.13,27.55,35.19Z"/></svg> Написать ВКонтакте</a>
       <a class="btn btn-blue" href="tel:+79952920713" style="padding:15px">Позвонить: +7 995 292-07-13</a>
     </div>
   </div>
@@ -570,13 +570,27 @@ const PRICES = {
     ['Восстановление пароля','от 1500 ₽'],
   ]}
 };
+function escHtml(s){
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function safeUrl(u){
+  const s = String(u ?? '').trim();
+  if(!s) return '';
+  if(/^(https?:\/\/|\/|images\/|SVG\/)/i.test(s)) return s;
+  return '';
+}
 const rowsEl = document.getElementById('priceRows');
 const titleEl = document.getElementById('priceTitle');
 function renderPrice(key){
-  titleEl.textContent = PRICES[key].title;
-  rowsEl.innerHTML = PRICES[key].rows.map(r=>{
-    const m = r[1].match(/^(от\s)?(.+)$/);
-    return `<div class="prow"><span class="prow-name">${r[0]}</span><span class="prow-dots"></span><span class="prow-val">${m[1]?`<small>${m[1].trim()}</small>`:''}${m[2]}</span></div>`;
+  const cat = PRICES[key];
+  if(!cat || !Array.isArray(cat.rows)) return;
+  titleEl.textContent = cat.title || '';
+  rowsEl.innerHTML = cat.rows.map(r=>{
+    const name = escHtml(Array.isArray(r) ? r[0] : '');
+    const rawVal = String(Array.isArray(r) ? (r[1] ?? '') : '').trim();
+    const m = rawVal.match(/^(от\s+)?(.+)$/i);
+    const valHtml = m ? `${m[1]?`<small>${escHtml(m[1].trim())}</small>`:''}${escHtml(m[2])}` : '—';
+    return `<div class="prow"><span class="prow-name">${name}</span><span class="prow-dots"></span><span class="prow-val">${valHtml}</span></div>`;
   }).join('');
 }
 renderPrice('m');
@@ -590,22 +604,25 @@ fetch('/api/content', { cache: 'no-store' })
   .then(r => r.ok ? r.json() : null)
   .then(data => {
     if (!data) return;
-    if (data.prices) {
+    if (data.prices && typeof data.prices === 'object') {
       Object.assign(PRICES, data.prices);
       const activeTab = document.querySelector('.tab.active')?.dataset.tab || 'm';
       renderPrice(activeTab);
     }
-    if (data.heroImage) {
+    const heroSrc = safeUrl(data.heroImage);
+    if (heroSrc) {
       const heroImg = document.querySelector('.hero-bg img');
-      if (heroImg) heroImg.src = data.heroImage;
+      if (heroImg) heroImg.src = heroSrc;
     }
     if (Array.isArray(data.gallery) && data.gallery.length) {
       const gal = document.querySelector('#gallery .gal');
       if (gal) {
         gal.innerHTML = data.gallery.map(g => {
-          const src = String(g.src || '').replace(/"/g, '&quot;');
-          const alt = String(g.alt || '').replace(/"/g, '&quot;');
-          return `<a href="${src}" target="_blank"><img src="${src}" alt="${alt}" loading="lazy"></a>`;
+          const src = safeUrl(g && g.src);
+          if (!src) return '';
+          const escSrc = escHtml(src);
+          const alt = escHtml(g && g.alt);
+          return `<a href="${escSrc}" target="_blank" rel="noopener noreferrer"><img src="${escSrc}" alt="${alt}" loading="lazy"></a>`;
         }).join('');
       }
     }
@@ -615,9 +632,10 @@ fetch('/api/content', { cache: 'no-store' })
       const grid = document.getElementById('promosGrid');
       if (sec && grid && activePromos.length) {
         sec.style.display = 'block';
+        sec.querySelector('.sec-top')?.classList.add('on');
         grid.innerHTML = activePromos.map(p => {
-          const badge = p.badge ? `<span style="display:inline-block;background:var(--lime);color:#08080A;font-size:11px;font-weight:800;padding:4px 10px;border-radius:100px;margin-bottom:12px;letter-spacing:.04em">${String(p.badge).replace(/</g,'&lt;')}</span>` : '';
-          return `<div style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px">${badge}<h3 style="font-family:var(--font-d);font-size:18px;margin-bottom:8px">${String(p.title || '').replace(/</g,'&lt;')}</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.55">${String(p.description || '').replace(/</g,'&lt;')}</p></div>`;
+          const badge = p.badge ? `<span style="display:inline-block;background:var(--lime);color:#08080A;font-size:11px;font-weight:800;padding:4px 10px;border-radius:100px;margin-bottom:12px;letter-spacing:.04em">${escHtml(p.badge)}</span>` : '';
+          return `<div style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px">${badge}<h3 style="font-family:var(--font-d);font-size:18px;margin-bottom:8px">${escHtml(p.title)}</h3><p style="color:var(--muted);font-size:14.5px;line-height:1.55">${escHtml(p.description)}</p></div>`;
         }).join('');
       }
     }
@@ -628,9 +646,14 @@ fetch('/api/content', { cache: 'no-store' })
 const mq = document.getElementById('mq');
 mq.innerHTML += mq.innerHTML;
 
-// status
+// status (Tomsk time, UTC+7)
 (function(){
-  const h = new Date().getHours();
+  let h;
+  try {
+    h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tomsk', hour: 'numeric', hour12: false }).format(new Date())) % 24;
+  } catch {
+    h = new Date(Date.now() + 7 * 3600000).getUTCHours();
+  }
   const open = h >= 10 && h < 20;
   document.getElementById('statusText').textContent = open ? 'Открыто сейчас · до 20:00' : 'Закрыто · откроемся в 10:00';
   if(!open) document.getElementById('statusBadge').classList.add('closed');
@@ -643,12 +666,20 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 // modal
 function openModal(){document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden'}
 function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 // burger
 const burger = document.getElementById('burger'), mmenu = document.getElementById('mmenu');
-burger.addEventListener('click',()=>mmenu.classList.toggle('open'));
-mmenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mmenu.classList.remove('open')));
+function closeMobileMenu(){
+  mmenu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}
+burger.addEventListener('click',()=>{
+  const isOpen = mmenu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', String(isOpen));
+});
+mmenu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMobileMenu));
+window.addEventListener('resize',()=>{if(window.innerWidth>640)closeMobileMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeMobileMenu()}});
 </script>
 </body>
 </html>
