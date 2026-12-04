@@ -72,26 +72,26 @@
       ]
     }
   },
-  "heroImage": "images/1.png",
+  "heroImage": "images/1.webp",
   "gallery": [
     {
-      "src": "images/1.png",
+      "src": "images/1.webp",
       "alt": "Витрина сервиса"
     },
     {
-      "src": "images/2.png",
+      "src": "images/2.webp",
       "alt": "Вход - ремонт телефонов"
     },
     {
-      "src": "images/3.png",
+      "src": "images/3.webp",
       "alt": "Зал сервиса"
     },
     {
-      "src": "images/4.png",
+      "src": "images/4.webp",
       "alt": "Точка Электроник"
     },
     {
-      "src": "images/5.png",
+      "src": "images/5.webp",
       "alt": "Чехлы и аксессуары"
     }
   ],
